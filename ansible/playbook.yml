@@ -1,0 +1,5 @@
+- name: Prepare GreenGrid host
+  hosts: greengrid
+  become: true
+  roles:
+    - docker

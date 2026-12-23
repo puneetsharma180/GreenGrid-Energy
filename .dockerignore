@@ -1,0 +1,10 @@
+.git
+.github
+terraform
+ansible
+docs
+evidence
+__pycache__
+.pytest_cache
+.venv
+*.pyc

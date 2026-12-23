@@ -1,0 +1,36 @@
+name: GreenGrid CI and release
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r app/requirements.txt
+      - run: pytest -q tests/
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t greengrid:${{ github.sha }} .
+      - run: docker save greengrid:${{ github.sha }} | gzip > greengrid-image.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: greengrid-image
+          path: greengrid-image.tar.gz
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: training-deployment
+    steps:
+      - run: echo 'Approval gate passed. Cloud deployment requires an approved OIDC role and registry configuration; not configured in this starter.'

@@ -1,0 +1,17 @@
+groups:
+- name: greengrid
+  rules:
+  - alert: GreenGridHealthEndpointDown
+    expr: up{job="greengrid"} == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: GreenGrid health endpoint unavailable
+  - alert: GreenGridHighErrorRate
+    expr: sum(rate(greengrid_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(greengrid_http_requests_total[5m])), 0.001) > 0.05
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      summary: HTTP 5xx rate above 5 percent
